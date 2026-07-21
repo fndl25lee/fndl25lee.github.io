@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
   <script src="game.js" defer></script>
+  <script src="tetris.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -30,7 +31,7 @@
       <p class="hero-copy">AI 관련 업무 서버 개발자 이재의 프로페셔널 웹사이트입니다.</p>
       <a class="button" href="#games">Games 보기</a>
       <figure class="mascot-card">
-        <img src="assets/squirrel.svg" width="180" height="180" alt="초록색 디지털 분위기의 다람쥐 캐릭터">
+        <img src="assets/squirrel-mascot.png" width="180" height="180" alt="갈색과 크림색의 귀여운 다람쥐 개발자 캐릭터">
         <figcaption>CURIOUS / BUILD / REPEAT</figcaption>
       </figure>
     </section>
@@ -67,13 +68,22 @@
     <section id="games" class="content-section game-prep" aria-labelledby="games-title">
       <p class="eyebrow">GAMES</p>
       <h2 id="games-title">Snake Protocol</h2>
-      <p>방향키·WASD 또는 화면 버튼으로 지렁이를 움직여 음식을 먹으세요. 적 5마리가 4초 주기로 폭발하고 랜덤 재생성됩니다.</p>
+      <p>방향키·WASD 또는 화면 버튼으로 지렁이를 움직여 음식을 먹으세요. 적은 1마리로 시작해 먹이 2개마다 늘어나며 최대 4마리까지 4초 주기로 폭발하고 랜덤 재생성됩니다.</p>
+      <div class="games-grid">
       <div class="game-shell">
         <div class="game-stats" aria-label="게임 기록"><span>점수 <strong id="score">0</strong></span><span>최고 점수 <strong id="high-score">0</strong></span><span>상태 <strong id="game-state">준비</strong></span></div>
-        <canvas id="game-board" width="360" height="360" aria-label="지렁이 게임 보드"></canvas>
+        <canvas id="game-board" width="432" height="432" aria-label="지렁이 게임 보드"></canvas>
         <div class="game-actions"><button class="button" id="start-game" type="button">시작</button><button class="button button-secondary" id="pause-game" type="button" disabled>일시정지</button><button class="button button-secondary" id="restart-game" type="button">재시작</button></div>
         <div class="direction-pad" aria-label="모바일 방향 조작"><button type="button" data-direction="up" aria-label="위로 이동">▲</button><div><button type="button" data-direction="left" aria-label="왼쪽으로 이동">◀</button><button type="button" data-direction="down" aria-label="아래로 이동">▼</button><button type="button" data-direction="right" aria-label="오른쪽으로 이동">▶</button></div></div>
         <p class="game-message" id="game-message" role="status">시작 버튼을 눌러 게임을 시작하세요.</p>
+      </div>
+      <div class="game-shell tetris-shell">
+        <div class="game-stats" aria-label="테트리스 기록"><span>점수 <strong id="tetris-score">0</strong></span><span>최고 점수 <strong id="tetris-high-score">0</strong></span><span>상태 <strong id="tetris-state">준비</strong></span></div>
+        <canvas id="tetris-board" width="240" height="400" aria-label="테트리스 게임 보드"></canvas>
+        <div class="game-actions"><button class="button" id="tetris-start" type="button">테트리스 시작</button><button class="button button-secondary" id="tetris-restart" type="button">재시작</button></div>
+        <div class="direction-pad" aria-label="테트리스 모바일 조작"><button type="button" data-tetris-action="rotate" aria-label="블록 회전">↻</button><div><button type="button" data-tetris-action="left" aria-label="왼쪽 이동">◀</button><button type="button" data-tetris-action="down" aria-label="아래 이동">▼</button><button type="button" data-tetris-action="right" aria-label="오른쪽 이동">▶</button></div><button type="button" data-tetris-action="drop" aria-label="바로 떨어뜨리기">⏷</button></div>
+        <p class="game-message" id="tetris-message" role="status">테트리스 시작 버튼을 눌러 시작하세요.</p>
+      </div>
       </div>
     </section>
   </main>

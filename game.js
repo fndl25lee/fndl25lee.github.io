@@ -13,8 +13,8 @@
   const context = canvas.getContext('2d');
   const gridSize = 18;
   const cellSize = canvas.width / gridSize;
-  const tickRate = 150;
-  const enemyCount = 5;
+  const tickRate = 165;
+  const maxEnemies = 4;
   const enemyCycleMs = 4000;
   const explosionMs = 650;
   const directions = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
@@ -36,6 +36,7 @@
     pauseButton.disabled = state !== 'running' && state !== 'paused';
     pauseButton.textContent = state === 'paused' ? '계속하기' : '일시정지';
   };
+  const setActiveGame = (name) => { if (name) document.body.dataset.activeGame = name; else delete document.body.dataset.activeGame; };
 
   const isOccupied = (point) => snake.some((part) => part.x === point.x && part.y === point.y) || enemies.some((enemy) => !enemy.exploding && enemy.x === point.x && enemy.y === point.y);
   const randomPoint = () => {
@@ -44,7 +45,7 @@
     return point;
   };
   const findFood = () => randomPoint();
-  const createEnemies = () => Array.from({ length: enemyCount }, () => { const point = randomPoint(); return { ...point, direction: directionList[Math.floor(Math.random() * directionList.length)], exploding: false, respawnAt: 0 }; });
+  const createEnemies = (count) => Array.from({ length: count }, () => { const point = randomPoint(); return { ...point, direction: directionList[Math.floor(Math.random() * directionList.length)], exploding: false, respawnAt: 0 }; });
   const resetBoard = () => {
     snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
     enemies = [];
@@ -52,7 +53,7 @@
     nextDirection = directions.right;
     score = 0;
     scoreEl.textContent = '0';
-    enemies = createEnemies();
+    enemies = createEnemies(1);
     food = findFood();
     nextEnemyCycle = Date.now() + enemyCycleMs;
     setState('ready');
@@ -96,7 +97,7 @@
   };
 
   const endGame = () => {
-    clearInterval(timerId); timerId = null; setState('over');
+    clearInterval(timerId); timerId = null; setActiveGame(null); setState('over');
     if (score > highScore) { highScore = score; highScoreEl.textContent = String(highScore); localStorage.setItem('jaeri-snake-high-score', String(highScore)); }
     messageEl.textContent = '충돌했습니다. 재시작 버튼으로 다시 도전하세요.';
   };
@@ -111,13 +112,13 @@
     const hitEnemy = enemies.some((enemy) => !enemy.exploding && enemy.x === head.x && enemy.y === head.y);
     if (hitWall || hitSelf || hitEnemy) { endGame(); return; }
     snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) { score += 10; scoreEl.textContent = String(score); food = findFood(); } else snake.pop();
+    if (head.x === food.x && head.y === food.y) { score += 10; scoreEl.textContent = String(score); if (score % 20 === 0 && enemies.length < maxEnemies) enemies.push(createEnemies(1)[0]); food = findFood(); } else snake.pop();
     draw();
   };
 
-  const startGame = () => { clearInterval(timerId); if (state === 'ready' || state === 'over') resetBoard(); setState('running'); messageEl.textContent = '게임 진행 중입니다.'; timerId = setInterval(tick, tickRate); };
+  const startGame = () => { if (document.body.dataset.activeGame === 'tetris') { messageEl.textContent = '테트리스를 먼저 종료하세요.'; return; } clearInterval(timerId); if (state === 'ready' || state === 'over') resetBoard(); setActiveGame('snake'); setState('running'); messageEl.textContent = '게임 진행 중입니다.'; timerId = setInterval(tick, tickRate); };
   const togglePause = () => { if (state === 'running') { clearInterval(timerId); timerId = null; setState('paused'); messageEl.textContent = '일시정지 중입니다.'; } else if (state === 'paused') { setState('running'); messageEl.textContent = '게임 진행 중입니다.'; timerId = setInterval(tick, tickRate); } };
-  document.addEventListener('keydown', (event) => { const keyMap = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' }; if (keyMap[event.key]) { event.preventDefault(); changeDirection(keyMap[event.key]); } if (event.key === ' ') { event.preventDefault(); togglePause(); } });
+  document.addEventListener('keydown', (event) => { if (document.body.dataset.activeGame === 'tetris') return; const keyMap = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' }; if (keyMap[event.key]) { event.preventDefault(); changeDirection(keyMap[event.key]); } if (event.key === ' ') { event.preventDefault(); togglePause(); } });
   directionButtons.forEach((button) => button.addEventListener('click', () => changeDirection(button.dataset.direction)));
   startButton.addEventListener('click', startGame); pauseButton.addEventListener('click', togglePause); restartButton.addEventListener('click', () => { clearInterval(timerId); timerId = null; resetBoard(); });
   highScoreEl.textContent = String(highScore);
