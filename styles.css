@@ -56,17 +56,35 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline
 .site-nav a:hover { color: var(--green); }
 .nav-toggle { display: none; color: var(--text); border: 1px solid var(--line); background: transparent; padding: 0.45rem 0.7rem; }
 main { width: min(100% - 2rem, 1100px); margin: 0 auto; }
-.hero { min-height: 70vh; display: grid; align-content: center; padding: 5rem 0; }
+.hero { min-height: 70vh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; padding: 5rem 0; }
 .eyebrow { color: var(--green); font: 700 0.75rem/1.2 monospace; letter-spacing: 0.18em; }
 h1, h2 { max-width: 14ch; line-height: 1.1; }
 h1 { margin: 0.5rem 0 1.25rem; font-size: clamp(2.5rem, 8vw, 6rem); }
 h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
 .hero-copy { max-width: 42rem; color: var(--muted); font-size: clamp(1rem, 2vw, 1.3rem); }
 .button { display: inline-block; width: fit-content; margin-top: 1rem; padding: 0.75rem 1rem; color: #03101a; background: var(--blue); font-weight: 700; text-decoration: none; }
+.mascot-card { margin: 0; padding: 1rem; border: 1px solid var(--line); background: rgba(6, 16, 21, 0.7); text-align: center; }
+.mascot-card img { display: block; max-width: 100%; height: auto; margin: 0 auto 0.75rem; }
+.mascot-card figcaption { color: var(--green); font: 0.7rem monospace; letter-spacing: 0.12em; }
 .content-section { margin: 2rem 0; padding: clamp(1.5rem, 5vw, 4rem); border: 1px solid var(--line); background: var(--surface); }
 .content-section p { max-width: 60ch; color: var(--muted); }
 .skill-list { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .skill-list span, .game-placeholder { padding: 0.6rem 0.8rem; border: 1px solid var(--line); color: var(--green); font-family: monospace; }
+.game-shell { max-width: 520px; margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line); background: rgba(3, 12, 17, 0.72); }
+.game-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; color: var(--muted); font: 0.8rem monospace; }
+.game-stats strong { color: var(--green); }
+#game-board { display: block; width: min(100%, 360px); height: auto; margin: 1rem auto; border: 1px solid var(--blue); background: #02090d; image-rendering: pixelated; }
+.game-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.button-secondary { color: var(--text); background: transparent; border: 1px solid var(--blue); }
+.button:disabled { cursor: not-allowed; opacity: 0.45; }
+.direction-pad { margin-top: 1rem; text-align: center; }
+.direction-pad > div { display: flex; justify-content: center; gap: 0.5rem; }
+.direction-pad button { width: 2.7rem; height: 2.4rem; margin: 0.2rem; color: var(--text); border: 1px solid var(--line); background: rgba(62, 166, 255, 0.12); font-size: 1rem; touch-action: manipulation; }
+.direction-pad button:hover { border-color: var(--green); color: var(--green); }
+.game-message { min-height: 1.6em; margin-bottom: 0; color: var(--muted); }
+.research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.research-grid article { padding: 1rem; border-left: 2px solid var(--blue); background: rgba(62, 166, 255, 0.06); }
+.research-grid h3 { margin-top: 0; color: var(--blue); }
 .game-placeholder { margin-top: 1.5rem; text-align: center; }
 .site-footer { padding: 3rem 1rem; color: var(--muted); text-align: center; }
 
@@ -75,8 +93,10 @@ h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
   .site-nav { display: none; position: absolute; top: 100%; right: 1rem; left: 1rem; flex-direction: column; padding: 1rem; border: 1px solid var(--line); background: #07151c; }
   .site-nav.is-open { display: flex; }
   .site-nav a { padding: 0.5rem; }
-  .hero { min-height: 62vh; padding: 4rem 0 3rem; }
+  .hero { min-height: 62vh; grid-template-columns: 1fr; padding: 4rem 0 3rem; }
+  .mascot-card { width: min(100%, 220px); }
   .content-section { padding: 1.25rem; }
+  .research-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

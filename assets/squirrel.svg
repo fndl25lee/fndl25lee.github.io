@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title desc">
+  <title id="title">디지털 다람쥐 캐릭터</title>
+  <desc id="desc">초록색 네온 라인으로 그린 다람쥐 캐릭터</desc>
+  <defs><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="180" height="180" rx="18" fill="#061015"/>
+  <g fill="none" stroke="#62ff9a" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" filter="url(#glow)">
+    <path d="M67 66C34 48 27 19 49 12c20-6 31 16 25 34 15-12 39-10 51 4 10 12 10 29 2 42 17 1 29 13 28 27-2 20-30 22-45 8-12 10-30 11-43 2-16-11-19-34-8-49-8-1-16-6-20-14-6-12 1-25 14-28 11-2 20 5 23 16z"/>
+    <path d="M82 83c12-10 30-9 39 2 8 10 6 27-5 35-13 9-31 5-38-8-5-10-3-21 4-29z"/>
+    <circle cx="104" cy="91" r="3" fill="#3ea6ff" stroke="none"/><path d="M116 105c7 4 13 3 18-1"/>
+    <path d="M76 126c-7 14-6 26 3 35m36-33c7 12 7 22 1 32M60 50c8 5 14 11 18 19"/>
+  </g>
+  <path d="M18 153h144" stroke="#3ea6ff" stroke-width="2" opacity=".7"/>
+</svg>
