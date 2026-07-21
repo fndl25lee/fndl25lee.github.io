@@ -2,6 +2,7 @@
   const canvas = document.querySelector('#tetris-board');
   const startButton = document.querySelector('#tetris-start');
   const restartButton = document.querySelector('#tetris-restart');
+  const pauseButton = document.querySelector('#tetris-pause');
   const scoreEl = document.querySelector('#tetris-score');
   const highScoreEl = document.querySelector('#tetris-high-score');
   const stateEl = document.querySelector('#tetris-state');
@@ -9,15 +10,15 @@
   const actionButtons = document.querySelectorAll('[data-tetris-action]');
   if (!canvas || !startButton || !restartButton) return;
   const ctx = canvas.getContext('2d');
-  const cols = 10; const rows = 20; const cell = 20; const dropMs = 550;
+  const cols = 10; const rows = 20; const cell = 24; const dropMs = 550;
   const shapes = [[[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]], [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]], [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]]];
   const colors = ['#3ea6ff', '#ffdf6b', '#b980ff', '#ff9f68', '#69d5ff', '#62ff9a', '#ff6680'];
   let board; let piece; let timerId = null; let state = 'ready'; let score = 0; let highScore = Number.parseInt(localStorage.getItem('jaeri-tetris-high-score') || '0', 10) || 0;
-  const setState = (next) => { state = next; stateEl.textContent = { ready: '준비', running: '실행 중', over: '게임 오버' }[state]; };
+  const setState = (next) => { state = next; stateEl.textContent = { ready: '준비', running: '실행 중', paused: '일시정지', over: '게임 오버' }[state]; pauseButton.disabled = state !== 'running' && state !== 'paused'; pauseButton.textContent = state === 'paused' ? '계속하기' : '일시정지'; };
   const copyShape = (shape) => shape.map((row) => row.slice());
   const newPiece = () => { const type = Math.floor(Math.random() * shapes.length); return { shape: copyShape(shapes[type]), color: colors[type], x: 3, y: 0 }; };
   const collision = (candidate) => candidate.shape.some((row, y) => row.some((value, x) => value && (candidate.x + x < 0 || candidate.x + x >= cols || candidate.y + y >= rows || (candidate.y + y >= 0 && board[candidate.y + y][candidate.x + x]))));
-  const draw = () => { ctx.fillStyle = '#02090d'; ctx.fillRect(0, 0, canvas.width, canvas.height); board.forEach((row, y) => row.forEach((value, x) => { if (value) { ctx.fillStyle = value; ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2); } })); piece.shape.forEach((row, y) => row.forEach((value, x) => { if (value) { ctx.fillStyle = piece.color; ctx.fillRect((piece.x + x) * cell + 1, (piece.y + y) * cell + 1, cell - 2, cell - 2); } })); };
+  const draw = () => { ctx.fillStyle = '#07151c'; ctx.fillRect(0, 0, canvas.width, canvas.height); board.forEach((row, y) => row.forEach((value, x) => { if (value) { ctx.fillStyle = value; ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2); } })); piece.shape.forEach((row, y) => row.forEach((value, x) => { if (value) { ctx.fillStyle = piece.color; ctx.fillRect((piece.x + x) * cell + 1, (piece.y + y) * cell + 1, cell - 2, cell - 2); } })); };
   const merge = () => { piece.shape.forEach((row, y) => row.forEach((value, x) => { if (value && piece.y + y >= 0) board[piece.y + y][piece.x + x] = piece.color; })); };
   const clearLines = () => { let lines = 0; board = board.filter((row) => { const full = row.every(Boolean); if (full) lines += 1; return !full; }); while (board.length < rows) board.unshift(Array(cols).fill(0)); if (lines) { score += lines * 100; scoreEl.textContent = String(score); } };
   const spawn = () => { piece = newPiece(); if (collision(piece)) endGame(); };
@@ -27,8 +28,10 @@
   const endGame = () => { clearInterval(timerId); timerId = null; delete document.body.dataset.activeGame; setState('over'); if (score > highScore) { highScore = score; highScoreEl.textContent = String(highScore); localStorage.setItem('jaeri-tetris-high-score', String(highScore)); } messageEl.textContent = '블록이 꼭대기에 닿았습니다. 재시작하세요.'; };
   const reset = () => { clearInterval(timerId); timerId = null; board = Array.from({ length: rows }, () => Array(cols).fill(0)); score = 0; scoreEl.textContent = '0'; setState('ready'); messageEl.textContent = '테트리스 시작 버튼을 눌러 시작하세요.'; spawn(); draw(); };
   const start = () => { if (document.body.dataset.activeGame === 'snake') { messageEl.textContent = '지렁이 게임을 먼저 종료하세요.'; return; } clearInterval(timerId); reset(); document.body.dataset.activeGame = 'tetris'; setState('running'); messageEl.textContent = '블록을 움직여 줄을 완성하세요.'; timerId = setInterval(tick, dropMs); };
+  const togglePause = () => { if (state === 'running') { clearInterval(timerId); timerId = null; setState('paused'); messageEl.textContent = '일시정지 중입니다.'; } else if (state === 'paused') { setState('running'); messageEl.textContent = '블록을 움직여 줄을 완성하세요.'; timerId = setInterval(tick, dropMs); } };
   const action = (name) => { if (state !== 'running') return; if (name === 'left') move(-1, 0); if (name === 'right') move(1, 0); if (name === 'down') move(0, 1); if (name === 'rotate') rotate(); if (name === 'drop') while (move(0, 1)) {} };
   document.addEventListener('keydown', (event) => { if (document.body.dataset.activeGame !== 'tetris') return; const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'rotate', ' ': 'drop' }; if (keys[event.key]) { event.preventDefault(); action(keys[event.key]); } });
   actionButtons.forEach((button) => button.addEventListener('click', () => action(button.dataset.tetrisAction)));
-  startButton.addEventListener('click', start); restartButton.addEventListener('click', reset); highScoreEl.textContent = String(highScore); reset();
+  document.addEventListener('keydown', (event) => { if (document.body.dataset.activeGame !== 'tetris') return; if (event.key === 'p' || event.key === 'P') { event.preventDefault(); togglePause(); } });
+  startButton.addEventListener('click', start); pauseButton.addEventListener('click', togglePause); restartButton.addEventListener('click', () => { clearInterval(timerId); timerId = null; delete document.body.dataset.activeGame; reset(); }); highScoreEl.textContent = String(highScore); reset();
 })();

@@ -13,7 +13,7 @@
   const context = canvas.getContext('2d');
   const gridSize = 18;
   const cellSize = canvas.width / gridSize;
-  const tickRate = 165;
+  const tickRate = 189;
   const maxEnemies = 4;
   const enemyCycleMs = 4000;
   const explosionMs = 650;
@@ -120,7 +120,7 @@
   const togglePause = () => { if (state === 'running') { clearInterval(timerId); timerId = null; setState('paused'); messageEl.textContent = '일시정지 중입니다.'; } else if (state === 'paused') { setState('running'); messageEl.textContent = '게임 진행 중입니다.'; timerId = setInterval(tick, tickRate); } };
   document.addEventListener('keydown', (event) => { if (document.body.dataset.activeGame === 'tetris') return; const keyMap = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' }; if (keyMap[event.key]) { event.preventDefault(); changeDirection(keyMap[event.key]); } if (event.key === ' ') { event.preventDefault(); togglePause(); } });
   directionButtons.forEach((button) => button.addEventListener('click', () => changeDirection(button.dataset.direction)));
-  startButton.addEventListener('click', startGame); pauseButton.addEventListener('click', togglePause); restartButton.addEventListener('click', () => { clearInterval(timerId); timerId = null; resetBoard(); });
+  startButton.addEventListener('click', startGame); pauseButton.addEventListener('click', togglePause); restartButton.addEventListener('click', () => { clearInterval(timerId); timerId = null; setActiveGame(null); resetBoard(); });
   highScoreEl.textContent = String(highScore);
   resetBoard();
 })();
